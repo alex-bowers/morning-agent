@@ -70,7 +70,8 @@ async def fetch_page(client: httpx.AsyncClient, url: str) -> str:
             response.raise_for_status()
         except httpx.HTTPStatusError as e:
             if e.response.status_code < 500:
-                msg = f"Amazon returned {e.response.status_code} for the wishlist"
+                msg = f"Amazon returned {
+                    e.response.status_code} for the wishlist"
                 raise WishlistFetchError(msg) from e
             logger.warning("Wishlist retry %d/%d: %s", attempt, MAX_RETRIES, e)
         except httpx.HTTPError as e:
@@ -110,17 +111,17 @@ def parse_items(page_html: str) -> list[dict]:
 
     items = []
     for index, (position, asin) in enumerate(starts):
-        end = starts[index + 1][0] if index + 1 < len(starts) else len(page_html)
+        end = starts[index + 1][0] if index + \
+            1 < len(starts) else len(page_html)
         block = page_html[position:end]
         title_match = TITLE_PATTERN.search(block)
         price_match = PRICE_PATTERN.search(block)
         items.append(
             {
-                "asin": asin,
-                "title": html.unescape(title_match.group(1)) if title_match else asin,
-                "price": Decimal(price_match.group(1).replace(",", "")) if price_match else None,
-            }
-        )
+                "asin": asin, "title": html.unescape(
+                    title_match.group(1)) if title_match else asin, "price": Decimal(
+                    price_match.group(1).replace(
+                        ",", "")) if price_match else None, })
     return items
 
 
@@ -166,31 +167,50 @@ async def fetch_wishlist(wishlist_id: str) -> list[dict]:
             url = next_page_url(page_html)
 
     if url:
-        logger.warning("Stopped after %d wishlist pages; some items may be missing", MAX_PAGES)
+        logger.warning(
+            "Stopped after %d wishlist pages; some items may be missing",
+            MAX_PAGES)
 
     if not items:
         msg = "No items found on the wishlist — Amazon may have changed the page layout"
         raise WishlistFetchError(msg)
 
-    logger.info("Fetched %d wishlist items across %d page(s)", len(items), pages)
+    logger.info(
+        "Fetched %d wishlist items across %d page(s)",
+        len(items),
+        pages)
     return list(items.values())
 
 
-async def find_items_below_target(wishlist_id: str, target_price: Decimal) -> list[dict]:
+async def find_items_below_target(
+        wishlist_id: str,
+        target_price: Decimal) -> list[dict]:
     """Return wishlist items priced strictly below the target, cheapest first."""
     items = await fetch_wishlist(wishlist_id)
 
     unpriced = [item["asin"] for item in items if item["price"] is None]
     if unpriced:
-        logger.info("No current price for %d item(s): %s", len(unpriced), ", ".join(unpriced))
+        logger.info(
+            "No current price for %d item(s): %s",
+            len(unpriced),
+            ", ".join(unpriced))
 
-    below = [item for item in items if item["price"] is not None and item["price"] < target_price]
+    below = [item for item in items if item["price"]
+             is not None and item["price"] < target_price]
     return sorted(below, key=lambda item: item["price"])
 
 
 def _escape_slack(text: str) -> str:
     """Escape text for Slack mrkdwn, including link labels."""
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("|", "-")
+    return text.replace(
+        "&",
+        "&amp;").replace(
+        "<",
+        "&lt;").replace(
+            ">",
+            "&gt;").replace(
+                "|",
+        "-")
 
 
 def format_price_alert(items: list[dict], target_price: Decimal) -> str:
@@ -199,5 +219,9 @@ def format_price_alert(items: list[dict], target_price: Decimal) -> str:
     lines = [f"*{len(items)} wishlist {noun} under £{target_price:.2f}*"]
     for item in items:
         url = f"{AMAZON_BASE_URL}/dp/{item['asin']}"
-        lines.append(f"• <{url}|{_escape_slack(item['title'])}> — £{item['price']:.2f}")
+        lines.append(
+            f"• <{url}|{
+                _escape_slack(
+                    item['title'])}> — £{
+                item['price']:.2f}")
     return "\n".join(lines)
