@@ -61,7 +61,8 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[logging.StreamHandler(sys.stdout), _stderr_handler],
 )
-# httpx logs full request URLs at INFO, which would include the Slack webhook URL
+# httpx logs full request URLs at INFO, which would include the Slack
+# webhook URL
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("morning_agent")
 
@@ -92,7 +93,10 @@ REQUIRED_ENV_VARS = [
 PYTHON_EXECUTABLE = sys.executable
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SPORTS_SERVER_SCRIPT = str(PROJECT_ROOT / "servers" / "sports_highlights_server.py")
+SPORTS_SERVER_SCRIPT = str(
+    PROJECT_ROOT /
+    "servers" /
+    "sports_highlights_server.py")
 CALENDAR_SERVER_SCRIPT = str(PROJECT_ROOT / "servers" / "calendar_server.py")
 
 # Reusable Slack client — created once, reused for all Bot API calls
@@ -259,8 +263,7 @@ async def run_agent(
 
     messages: list[dict] = [
         {
-            "role": "user",
-            "content": (
+            "role": "user", "content": (
                 "Please do my morning checks and format your response using "
                 "the exact section markers below. Each section must start and "
                 "end with its marker.\n\n"
@@ -278,10 +281,7 @@ async def run_agent(
                 "If I have no events today, say so.\n"
                 "##CALENDAR##\n\n"
                 "Important: keep all markers exactly as shown. "
-                "They are used to route each section automatically."
-            ),
-        }
-    ]
+                "They are used to route each section automatically."), }]
 
     logger.info("--- Starting agent loop ---")
 
@@ -302,28 +302,25 @@ async def run_agent(
         logger.info("Claude stop reason: '%s'", response.stop_reason)
 
         if response.stop_reason == "end_turn":
-            final_text = next(block.text for block in response.content if block.type == "text")
+            final_text = next(
+                block.text for block in response.content if block.type == "text")
             logger.info("--- Final response from Claude ---\n%s", final_text)
             return final_text
 
         if response.stop_reason == "max_tokens":
             error_message = (
                 "Claude reached max_tokens before completing the response; "
-                "stopping to prevent the same request from being retried indefinitely."
-            )
+                "stopping to prevent the same request from being retried indefinitely.")
             raise RuntimeError(error_message)
 
         if response.stop_reason != "tool_use":
-            error_message = f"Unexpected Claude stop reason: {response.stop_reason!r}"
+            error_message = f"Unexpected Claude stop reason: {
+                response.stop_reason!r}"
             raise RuntimeError(error_message)
 
         if response.stop_reason == "tool_use":
-            messages.append(
-                {
-                    "role": "assistant",
-                    "content": [block.model_dump() for block in response.content],
-                }
-            )
+            messages.append({"role": "assistant", "content": [
+                block.model_dump() for block in response.content], })
 
             tool_results: list[dict] = []
 
@@ -332,11 +329,14 @@ async def run_agent(
                     continue
 
                 logger.info("Tool call: '%s'", block.name)
-                logger.debug("Tool arguments: %s", json.dumps(block.input, indent=2))
+                logger.debug(
+                    "Tool arguments: %s", json.dumps(
+                        block.input, indent=2))
 
                 session = tool_routing.get(block.name)
                 if session is None:
-                    result_text = f"Error: no server found for tool '{block.name}'"
+                    result_text = f"Error: no server found for tool '{
+                        block.name}'"
                     logger.error(result_text)
                 else:
                     tool_response = await session.call_tool(block.name, block.input)
@@ -374,25 +374,34 @@ async def run_price_watch() -> None:
     except InvalidOperation:
         target_price = Decimal("NaN")
     if not target_price.is_finite() or target_price <= 0:
-        logger.error("WISHLIST_TARGET_PRICE %r is not a positive number — skipping", WISHLIST_TARGET_PRICE)
+        logger.error(
+            "WISHLIST_TARGET_PRICE %r is not a positive number — skipping",
+            WISHLIST_TARGET_PRICE)
         return
 
     try:
         items = await find_items_below_target(WISHLIST_ID, target_price)
     except WishlistFetchError as e:
         logger.error("Wishlist price check failed: %s", e)
-        post_message(SLACK_CHANNEL_WISHLIST, f"Wishlist price check failed today: {e}")
+        post_message(SLACK_CHANNEL_WISHLIST,
+                     f"Wishlist price check failed today: {e}")
         return
     except Exception:
         logger.exception("Unexpected error in wishlist price check")
-        post_message(SLACK_CHANNEL_WISHLIST, "Wishlist price check failed today. Check the agent logs.")
+        post_message(
+            SLACK_CHANNEL_WISHLIST,
+            "Wishlist price check failed today. Check the agent logs.")
         return
 
     if not items:
         logger.info("No wishlist items under £%.2f", target_price)
         return
 
-    post_message(SLACK_CHANNEL_WISHLIST, format_price_alert(items, target_price))
+    post_message(
+        SLACK_CHANNEL_WISHLIST,
+        format_price_alert(
+            items,
+            target_price))
 
 
 async def get_claude_response() -> str:
@@ -466,7 +475,8 @@ async def main():
     try:
         final_text = await get_claude_response()
     except Exception:
-        logger.exception("Claude step failed — skipping sports and calendar posts")
+        logger.exception(
+            "Claude step failed — skipping sports and calendar posts")
         claude_failed = True
         final_text = ""
 
