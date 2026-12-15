@@ -241,7 +241,7 @@ Medium : Hard = 3 : 1
    | Variable | Required | Description |
    |---|---|---|
    | `ANTHROPIC_API_KEY` | ✅ | Anthropic API key for Claude |
-   | `ANTHROPIC_MODEL` | No | Claude model to use (default: `claude-sonnet-4-5-20250929`) |
+   | `ANTHROPIC_MODEL` | No | Claude model to use (default: `claude-sonnet-5-5`) |
    | `GOOGLE_CREDENTIALS_PATH` | ✅ | Absolute path to `credentials.json` from Google Cloud Console |
    | `GOOGLE_SHARED_CALENDAR_ID` | No | Shared calendar ID (fetches primary calendar regardless) |
    | `SLACK_BOT_TOKEN` | ✅ | Slack Bot OAuth token (`xoxb-...`) for calendar & brain teaser channels |

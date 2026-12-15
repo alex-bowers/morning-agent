@@ -81,7 +81,7 @@ SLACK_CHANNEL_ITALIAN = os.getenv("SLACK_CHANNEL_ITALIAN")
 SLACK_CHANNEL_WISHLIST = os.getenv("SLACK_CHANNEL_WISHLIST")
 WISHLIST_ID = os.getenv("WISHLIST_ID")
 WISHLIST_TARGET_PRICE = os.getenv("WISHLIST_TARGET_PRICE", "1.00")
-ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 MAX_AGENT_TURNS = 10
 
 REQUIRED_ENV_VARS = [
@@ -357,7 +357,7 @@ async def run_agent(
         )
         response = anthropic_client.messages.create(
             model=ANTHROPIC_MODEL,
-            max_tokens=4096,
+            max_tokens=16000,
             tools=cast(list, all_tools),
             messages=cast(list[MessageParam], messages),
         )

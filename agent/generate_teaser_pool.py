@@ -43,7 +43,7 @@ logger = logging.getLogger("morning_agent.generate_pool")
 load_dotenv()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5-20250929")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
 
 DEFAULT_COUNT = 60
 # Keep non-streaming requests below the Anthropic SDK's ten-minute threshold.
