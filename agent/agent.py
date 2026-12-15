@@ -359,10 +359,7 @@ async def run_agent(
                 }
             )
 
-    error_message = (
-        f"Claude did not complete after {MAX_AGENT_TURNS} turns; "
-        "stopping to prevent unbounded API usage."
-    )
+    error_message = f"Claude did not complete after {MAX_AGENT_TURNS} turns; stopping to prevent unbounded API usage."
     raise RuntimeError(error_message)
 
 
